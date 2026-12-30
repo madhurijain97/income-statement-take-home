@@ -29,7 +29,7 @@ I pushed back when AI suggested allowing negative balances to accommodate the sa
 - Save postings in SQLite so the ledger survives restarts.
 - Let users trace each report total to the journal lines behind it.
 
-See the [Daybook Project Guide](ai_files/daybook-guide.html) for requirements, API examples, flow diagrams and technical decisions.
+See the [Daybook Project Guide](https://htmlpreview.github.io/?https://github.com/madhurijain97/income-statement-take-home/blob/main/ai_files/daybook-guide.html) for requirements, API examples, flow diagrams and technical decisions.
 
 ## Screenshots
 
