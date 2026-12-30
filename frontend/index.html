@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Daybook · Income statement</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap masthead">
+        <div class="brand">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#b8edcc" />
+            <path
+              d="M8 8h16v16H8zM13 8v16M13 14h11M13 19h11"
+              fill="none"
+              stroke="#143d35"
+              stroke-width="2"
+            />
+          </svg>
+          Daybook
+        </div>
+        <span class="session">Local session · Restarting the server clears all entries</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1>Income statement</h1>
+        <span>All amounts in USD</span>
+      </div>
+      <section class="panel setup" aria-label="Historical data">
+        <div class="setup-bar">
+          <div>
+            <strong id="company">Journal setup</strong>
+            <p id="availability">Checking session…</p>
+          </div>
+          <input id="ledger-file" type="file" accept=".json,application/json" hidden />
+          <button id="prepare" aria-describedby="availability" disabled>
+            Prepare historical data
+          </button>
+        </div>
+        <div id="confirmation" hidden>
+          <p>
+            Load <strong id="filename"></strong> and replace the initial accounts? You can import
+            only once. Invalid entries will be skipped.
+          </p>
+          <button id="confirm-import">Load data</button>
+          <button id="cancel-import" class="link">Cancel</button>
+        </div>
+        <div id="import-status" role="status"></div>
+        <div id="metadata-error" role="alert"></div>
+        <button id="retry-accounts" class="link" hidden>Refresh session</button>
+        <details id="rejections" hidden>
+          <summary>Review rejected entries</summary>
+          <ul id="error-list"></ul>
+        </details>
+        <button id="quarter" class="link" hidden>View Q1 2026</button>
+      </section>
+      <div class="workspace">
+        <section class="panel report" aria-label="Profit and loss">
+          <form id="range" novalidate>
+            <label>Start date<input id="start" type="date" required /></label>
+            <label>End date<input id="end" type="date" required /></label>
+            <button type="submit">Run report</button>
+          </form>
+          <div class="feedback">
+            <span id="report-period"></span>
+            <span id="report-status" role="status"></span>
+            <button id="retry-report" class="link" hidden>Retry report</button>
+          </div>
+          <div class="scroll">
+            <table>
+              <caption class="sr-only">
+                Income statement by account in USD
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Account</th>
+                  <th scope="col" class="money">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="statement"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel entry" aria-labelledby="entry-title">
+          <h2 id="entry-title">New journal entry</h2>
+          <p>Posting date <time id="today"></time></p>
+          <form id="entry" novalidate>
+            <div class="account-field">
+              <label for="from">Credit Account</label>
+              <span id="from-impact" aria-live="polite"></span>
+              <select id="from" aria-describedby="from-impact" required></select>
+            </div>
+            <div class="account-field">
+              <label for="to">Debit Account</label>
+              <span id="to-impact" aria-live="polite"></span>
+              <select id="to" aria-describedby="to-impact" required></select>
+            </div>
+            <label
+              >Amount (USD)<input
+                id="amount"
+                inputmode="decimal"
+                placeholder="0.00"
+                required
+                autocomplete="off"
+            /></label>
+            <label
+              >Description <span>Optional</span
+              ><input id="description" placeholder="What was this for?"
+            /></label>
+            <button id="post" type="submit" disabled>Post entry</button>
+            <div id="entry-status" role="status"></div>
+          </form>
+        </section>
+      </div>
+      <section class="panel history" aria-labelledby="history-title">
+        <div class="history-heading">
+          <div>
+            <h2 id="history-title">Journal history</h2>
+            <p id="visibility" hidden>
+              Entries involving inactive accounts appear only in reports.
+            </p>
+          </div>
+          <button id="refresh-history" class="link">Refresh history</button>
+        </div>
+        <div class="scroll">
+          <table>
+            <caption class="sr-only">
+              Posted entries, newest first
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Date</th>
+                <th scope="col">Credit Account</th>
+                <th scope="col">Debit Account</th>
+                <th scope="col" class="money">Amount</th>
+                <th scope="col">Statement impact</th>
+                <th scope="col">Description</th>
+              </tr>
+            </thead>
+            <tbody id="history-rows"></tbody>
+          </table>
+        </div>
+        <div id="history-status" role="status"></div>
+      </section>
+      <template id="line-details">
+        <details>
+          <summary></summary>
+          <table class="lines">
+            <thead>
+              <tr>
+                <th scope="col">Account</th>
+                <th scope="col">Debit</th>
+                <th scope="col">Credit</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </details>
+      </template>
+    </main>
+  </body>
+</html>
