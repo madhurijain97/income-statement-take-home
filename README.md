@@ -1,3 +1,77 @@
+# Daybook
+
+Daybook generates a USD income statement for an inclusive date range.
+FastAPI serves both the API and the plain JavaScript frontend. One command
+starts both. No separate frontend build or database is required.
+
+See [project notes](NOTES.md) for the Q1 result, assumptions and checks.
+
+## Set up on macOS
+
+Start in the repository root with Python 3.9 or later. Tested versions were
+Python 3.9.6, FastAPI 0.128.8, Uvicorn 0.39.0 and pytest 8.4.2.
+The optional browser tests use Playwright 1.60.0.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+## Start the backend and frontend
+
+```sh
+python -m uvicorn backend.main:app --workers 1 --log-level info --access-log
+```
+
+Open [Daybook](http://127.0.0.1:8000/) or the [API docs](http://127.0.0.1:8000/docs).
+The terminal shows request and application logs. Press Ctrl+C to stop the server.
+
+**The ledger starts empty.** Use a single worker because each process has its
+own in-memory ledger. Refreshing the browser preserves data. Restarting the
+server clears it.
+
+## Load the sample ledger and view Q1
+
+1. Before posting anything, click **Prepare historical data** and select
+   [historical_data/ledger.json](historical_data/ledger.json).
+2. Click **Load data**. Expect 22 posted entries, three skipped and zero
+   rejected. History shows 21 entries because one involves inactive Marketing.
+   That expense still counts toward the income statement.
+3. Click **View Q1 2026**. Expect a **net loss of $44,480.14**. To check another
+   period, select both dates and click **Run report**.
+
+The first successful import or manual posting disables import across all tabs.
+The importer keeps valid postings and reports rejected entries. If none are
+valid, correct the file and retry. The original file stays unchanged.
+
+## Run tests
+
+The tests use their own ledgers. You can leave the app running or stop it.
+
+### Backend
+
+```sh
+source .venv/bin/activate
+python -m pytest -q --ignore=tests/test_ui.py
+```
+
+### Browser tests
+
+Playwright starts a temporary local server for each test. Install its
+dependencies and Chromium once in the virtual environment.
+
+```sh
+source .venv/bin/activate
+python -m pip install -r requirements-ui.txt
+python -m playwright install chromium
+python -m pytest -q tests/test_ui.py
+```
+
+After browser setup, run both suites together with `python -m pytest -q`.
+
+---
+
 # Take-home: an income statement
 
 | | |
